@@ -1,3 +1,4 @@
+
 "use client";
 
 import { 
@@ -7,10 +8,11 @@ import {
   Briefcase, 
   Sparkles, 
   FileText,
-  Hammer
+  Hammer,
+  LogOut
 } from "lucide-react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import {
   Sidebar,
   SidebarContent,
@@ -22,6 +24,8 @@ import {
   SidebarGroupLabel,
   SidebarFooter,
 } from "@/components/ui/sidebar";
+import { useAuth, useUser } from "@/firebase";
+import { signOut } from "firebase/auth";
 
 const mainNavItems = [
   { name: "Dashboard", href: "/", icon: LayoutDashboard },
@@ -37,6 +41,17 @@ const toolNavItems = [
 
 export function AppSidebar() {
   const pathname = usePathname();
+  const router = useRouter();
+  const auth = useAuth();
+  const { user } = useUser();
+
+  if (pathname === "/login") return null;
+
+  const handleLogout = async () => {
+    if (!auth) return;
+    await signOut(auth);
+    router.push("/login");
+  };
 
   return (
     <Sidebar variant="sidebar" collapsible="icon">
@@ -90,11 +105,30 @@ export function AppSidebar() {
           </SidebarMenu>
         </SidebarGroup>
       </SidebarContent>
-      <SidebarFooter className="p-4 group-data-[collapsible=icon]:hidden">
-        <div className="rounded-lg bg-sidebar-accent p-4 text-xs">
-          <p className="font-semibold text-sidebar-accent-foreground">Suporte Técnico</p>
-          <p className="text-sidebar-accent-foreground/70">Precisa de ajuda com seus orçamentos? Entre em contato.</p>
-        </div>
+      <SidebarFooter className="p-4">
+        {user ? (
+          <div className="space-y-4">
+             <div className="flex flex-col group-data-[collapsible=icon]:hidden px-2">
+                <span className="text-xs font-medium truncate text-sidebar-foreground">{user.email}</span>
+                <span className="text-[10px] text-sidebar-foreground/50">Conectado</span>
+              </div>
+            <SidebarMenuButton 
+              onClick={handleLogout}
+              className="w-full text-destructive hover:text-destructive hover:bg-destructive/10"
+              tooltip="Sair"
+            >
+              <LogOut className="h-4 w-4" />
+              <span className="group-data-[collapsible=icon]:hidden">Sair do Sistema</span>
+            </SidebarMenuButton>
+          </div>
+        ) : (
+          <SidebarMenuButton asChild tooltip="Entrar">
+            <Link href="/login">
+              <LogOut className="h-4 w-4 rotate-180" />
+              <span>Entrar</span>
+            </Link>
+          </SidebarMenuButton>
+        )}
       </SidebarFooter>
     </Sidebar>
   );

@@ -1,0 +1,77 @@
+
+{
+  "entities": {
+    "Professional": {
+      "title": "Professional",
+      "description": "Prestador de serviço da construção civil",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "role": { "type": "string" },
+        "hourlyRate": { "type": "number" },
+        "contact": { "type": "string" }
+      },
+      "required": ["name", "role", "hourlyRate"]
+    },
+    "Material": {
+      "title": "Material",
+      "description": "Insumo de construção",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "unitCost": { "type": "number" },
+        "unit": { "type": "string" },
+        "stock": { "type": "number" }
+      },
+      "required": ["name", "unitCost", "unit"]
+    },
+    "Project": {
+      "title": "Project",
+      "description": "Projeto de orçamento de obra",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "description": { "type": "string" },
+        "status": { "type": "string", "enum": ["planning", "in-progress", "completed"] },
+        "materials": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "materialId": { "type": "string" },
+              "quantity": { "type": "number" }
+            }
+          }
+        },
+        "labor": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "professionalId": { "type": "string" },
+              "hours": { "type": "number" }
+            }
+          }
+        }
+      },
+      "required": ["name", "status"]
+    }
+  },
+  "auth": {
+    "providers": ["password", "google.com"]
+  },
+  "firestore": {
+    "/users/{userId}/professionals/{professionalId}": {
+      "schema": "Professional",
+      "description": "Profissionais vinculados ao usuário"
+    },
+    "/users/{userId}/materials/{materialId}": {
+      "schema": "Material",
+      "description": "Catálogo de materiais do usuário"
+    },
+    "/users/{userId}/projects/{projectId}": {
+      "schema": "Project",
+      "description": "Projetos de orçamento do usuário"
+    }
+  }
+}
