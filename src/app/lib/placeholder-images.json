@@ -1,0 +1,16 @@
+{
+  "placeholderImages": [
+    {
+      "id": "construction-banner",
+      "description": "Construction site with blueprints",
+      "imageUrl": "https://picsum.photos/seed/orca1/1200/400",
+      "imageHint": "construction site"
+    },
+    {
+      "id": "material-bricks",
+      "description": "Stacked construction bricks",
+      "imageUrl": "https://picsum.photos/seed/orca2/600/400",
+      "imageHint": "construction materials"
+    }
+  ]
+}
