@@ -1,3 +1,4 @@
+
 {
   "placeholderImages": [
     {
@@ -11,6 +12,18 @@
       "description": "Stacked construction bricks",
       "imageUrl": "https://picsum.photos/seed/orca2/600/400",
       "imageHint": "construction materials"
+    },
+    {
+      "id": "app-icon-192",
+      "description": "App Icon 192x192",
+      "imageUrl": "https://picsum.photos/seed/orcaicon1/192/192",
+      "imageHint": "app icon"
+    },
+    {
+      "id": "app-icon-512",
+      "description": "App Icon 512x512",
+      "imageUrl": "https://picsum.photos/seed/orcaicon2/512/512",
+      "imageHint": "app icon"
     }
   ]
 }

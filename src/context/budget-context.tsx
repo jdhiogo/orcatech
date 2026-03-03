@@ -1,6 +1,18 @@
+
 "use client";
 
-import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
+import React, { createContext, useContext, ReactNode, useMemo } from 'react';
+import { useFirestore, useUser } from '@/firebase';
+import { 
+  collection, 
+  addDoc, 
+  updateDoc, 
+  deleteDoc, 
+  doc, 
+  query, 
+  orderBy 
+} from 'firebase/firestore';
+import { useCollection } from '@/firebase';
 
 export type Professional = {
   id: string;
@@ -41,6 +53,7 @@ type BudgetContextType = {
   professionals: Professional[];
   materials: Material[];
   projects: Project[];
+  loading: boolean;
   addProfessional: (prof: Omit<Professional, 'id'>) => void;
   updateProfessional: (id: string, prof: Partial<Professional>) => void;
   deleteProfessional: (id: string) => void;
@@ -55,82 +68,66 @@ type BudgetContextType = {
 const BudgetContext = createContext<BudgetContextType | undefined>(undefined);
 
 export function BudgetProvider({ children }: { children: ReactNode }) {
-  const [professionals, setProfessionals] = useState<Professional[]>([]);
-  const [materials, setMaterials] = useState<Material[]>([]);
-  const [projects, setProjects] = useState<Project[]>([]);
+  const db = useFirestore();
+  const { user } = useUser();
 
-  // Local storage persistence
-  useEffect(() => {
-    const savedProfs = localStorage.getItem('orca_profs');
-    const savedMats = localStorage.getItem('orca_mats');
-    const savedProjs = localStorage.getItem('orca_projs');
+  const profsQuery = useMemo(() => user ? query(collection(db, 'users', user.uid, 'professionals'), orderBy('name')) : null, [db, user]);
+  const matsQuery = useMemo(() => user ? query(collection(db, 'users', user.uid, 'materials'), orderBy('name')) : null, [db, user]);
+  const projsQuery = useMemo(() => user ? query(collection(db, 'users', user.uid, 'projects'), orderBy('name')) : null, [db, user]);
 
-    if (savedProfs) setProfessionals(JSON.parse(savedProfs));
-    if (savedMats) setMaterials(JSON.parse(savedMats));
-    if (savedProjs) setProjects(JSON.parse(savedProjs));
-
-    // Seed data if empty
-    if (!savedProfs) {
-      const seedProfs: Professional[] = [
-        { id: '1', name: 'João Silva', role: 'Pedreiro', hourlyRate: 35, contact: '11 9999-8888' },
-        { id: '2', name: 'Maria Souza', role: 'Eletricista', hourlyRate: 50, contact: '11 9888-7777' },
-      ];
-      setProfessionals(seedProfs);
-    }
-    if (!savedMats) {
-      const seedMats: Material[] = [
-        { id: '1', name: 'Cimento CP-II 50kg', unitCost: 42.50, unit: 'saco', stock: 100 },
-        { id: '2', name: 'Areia Lavada Fina', unitCost: 120.00, unit: 'm³', stock: 15 },
-      ];
-      setMaterials(seedMats);
-    }
-  }, []);
-
-  useEffect(() => {
-    localStorage.setItem('orca_profs', JSON.stringify(professionals));
-    localStorage.setItem('orca_mats', JSON.stringify(materials));
-    localStorage.setItem('orca_projs', JSON.stringify(projects));
-  }, [professionals, materials, projects]);
+  const { data: professionals, loading: loadingProfs } = useCollection<Professional>(profsQuery as any);
+  const { data: materials, loading: loadingMats } = useCollection<Material>(matsQuery as any);
+  const { data: projects, loading: loadingProjs } = useCollection<Project>(projsQuery as any);
 
   const addProfessional = (prof: Omit<Professional, 'id'>) => {
-    setProfessionals([...professionals, { ...prof, id: Date.now().toString() }]);
+    if (!user) return;
+    addDoc(collection(db, 'users', user.uid, 'professionals'), prof);
   };
 
   const updateProfessional = (id: string, prof: Partial<Professional>) => {
-    setProfessionals(professionals.map(p => p.id === id ? { ...p, ...prof } : p));
+    if (!user) return;
+    updateDoc(doc(db, 'users', user.uid, 'professionals', id), prof);
   };
 
   const deleteProfessional = (id: string) => {
-    setProfessionals(professionals.filter(p => p.id !== id));
+    if (!user) return;
+    deleteDoc(doc(db, 'users', user.uid, 'professionals', id));
   };
 
   const addMaterial = (mat: Omit<Material, 'id'>) => {
-    setMaterials([...materials, { ...mat, id: Date.now().toString() }]);
+    if (!user) return;
+    addDoc(collection(db, 'users', user.uid, 'materials'), mat);
   };
 
   const updateMaterial = (id: string, mat: Partial<Material>) => {
-    setMaterials(materials.map(m => m.id === id ? { ...m, ...mat } : m));
+    if (!user) return;
+    updateDoc(doc(db, 'users', user.uid, 'materials', id), mat);
   };
 
   const deleteMaterial = (id: string) => {
-    setMaterials(materials.filter(m => m.id !== id));
+    if (!user) return;
+    deleteDoc(doc(db, 'users', user.uid, 'materials', id));
   };
 
   const addProject = (proj: Omit<Project, 'id'>) => {
-    setProjects([...projects, { ...proj, id: Date.now().toString() }]);
+    if (!user) return;
+    addDoc(collection(db, 'users', user.uid, 'projects'), proj);
   };
 
   const updateProject = (id: string, proj: Partial<Project>) => {
-    setProjects(projects.map(p => p.id === id ? { ...p, ...proj } : p));
+    if (!user) return;
+    updateDoc(doc(db, 'users', user.uid, 'projects', id), proj);
   };
 
   const deleteProject = (id: string) => {
-    setProjects(projects.filter(p => p.id !== id));
+    if (!user) return;
+    deleteDoc(doc(db, 'users', user.uid, 'projects', id));
   };
 
   return (
     <BudgetContext.Provider value={{
       professionals, materials, projects,
+      loading: loadingProfs || loadingMats || loadingProjs,
       addProfessional, updateProfessional, deleteProfessional,
       addMaterial, updateMaterial, deleteMaterial,
       addProject, updateProject, deleteProject
